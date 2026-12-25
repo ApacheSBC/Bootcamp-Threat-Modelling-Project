@@ -1,43 +1,47 @@
-# Kill Chain Attack Description: Solaris Health 360 Attack Scenario
+# Solaris Health 360 — threat modelling case study
 
-## Stages of the Attack
+[![Threat model validation](https://github.com/ApacheSBC/Bootcamp-Threat-Modelling-Project/actions/workflows/validate.yml/badge.svg)](https://github.com/ApacheSBC/Bootcamp-Threat-Modelling-Project/actions/workflows/validate.yml)
 
-### Origins
-The attack is initiated by an attacker leveraging a long history of cyber attack techniques. The attacker identifies the Solari Health 360 application as a target due to its sensitive health data and public-facing nature.
+A defensive threat-modelling exercise for a fictional, internet-facing healthcare application. Based on the original June 2026 bootcamp repository; this December 2026 retrospective makes the architecture, data flows, risks, planned controls and evidence expectations consistent. It is not a real healthcare deployment, incident report, penetration test or compliance assessment.
 
-### Reconnaissance
-The attacker conducts research to identify vulnerabilities in the Solari Health 360 application. This includes gathering information about the application's architecture, technologies used, and potential weaknesses in its security measures.
+## Case study
 
-### Weaponization
-Exploit payloads are crafted specifically to target vulnerabilities identified in the Solari Health 360 application. Additionally, the attacker creates sophisticated phishing emails tailored to appear legitimate and enticing to users of the application.
+The original scenario described a user interface, an EC2-hosted frontend, a backend, a database containing sensitive health information, and a hypothetical compromise. A command-and-control host was part of the threat narrative, not a legitimate application dependency. The backend and database technology, identity provider, actual access rules, volume of records and implemented protections were not established in the source material.
 
-### Delivery
-Phishing emails containing malicious links or attachments are sent to users of the Solari Health 360 application. These emails may appear to come from trusted sources or mimic official communication from the application itself, increasing the likelihood of successful exploitation.
+This model uses those conceptual components, assumes patient and authorised administrative roles for analysis, and adds **proposed** audit and recovery functions to address identified risks. No cloud resources or patient records are needed.
 
-### Exploitation
-The attacker exploits vulnerabilities in the Solari Health 360 application, such as SQL injection or cross-site scripting (XSS) vulnerabilities, to gain unauthorized access. By exploiting these vulnerabilities, the attacker can execute arbitrary code or extract sensitive information from the application's database.
+| Deliverable | Purpose |
+|---|---|
+| [High-level design](HLD.md) | Components, assumptions and trust boundaries |
+| [Data flow diagram](Data%20Flow%20Diagram.md) | Healthcare data flows and the boundaries they cross |
+| [Inherent risk assessment](Inherent%20Risk%20Assessment.md) | Qualitative scoring and prioritisation |
+| [Scenario 1](Scenario%201/README.md) | Conditional threat scenario and defensive decision points |
+| [Scenario flow](Scenario%201/Attacker%20Flow.md) | Alternative entry paths and possible impact, not an observed sequence |
+| [MITRE ATT&CK mapping](Scenario%201/MITRE%20ATT%26CK%20Sequence%20Summary.md) | Conditional technique references and detection hypotheses |
+| [STRIDE model](Scenario%201/STRIDE.md) | Six threat classes mapped to assets, flows and risks |
+| [Required controls and checks](Scenario%201/Controls%20Required.md) | Proposed controls and acceptance criteria |
+| [Risk summary](Scenario%201/Risk%20Summary.md) | Open risk register, treatment and traceability |
+| [Machine-readable model](model/threat-model.json) | Source of truth for identifiers, ratings and traceability |
 
-### Installation
-Once access is gained, the attacker establishes a foothold within the Solari Health 360 application's infrastructure. This may involve creating backdoor accounts or implanting malware to maintain persistent access to the system.
-
-### Actions on Objectives
-With access to the Solari Health 360 application, the attacker can exfiltrate sensitive health data stored within the application's database. Additionally, the attacker may manipulate patient records, tamper with medical information, or disrupt the application's functionality for malicious purposes.
-
+## Review workflow
 
 ```mermaid
 flowchart LR
+    A["Scope and assumptions"] --> B["Assets and boundaries"] --> C["STRIDE threats"]
+    C --> D["Score inherent risks"] --> E["Propose controls"] --> F["Define acceptance evidence"]
+```
 
+All nine risks are design-stage hypotheses. Every control is **proposed**, every acceptance test is **not executed**, and residual risk is **not assessed**. No real vulnerability, regulatory breach, fines or compromise is asserted.
 
-    A[GitHub Repos] --> B{CI/CD Pipeline GH Actions}
-    A[Reconnaissance] -->|Identify target| B
-    B[Reconnaissance] -->|Gather information| B
-    B[Weaponization] -->|Craft malicious payload| D
-    D[Delivery] -->|Send phishing email| D
-    D[Delivery] -->|Trick user to download payload| D
-    D[Exploitation] -->|Execute payload| D
-    D[Exploitation] -->|Gain access to web server| H
-    H[Installation] -->|Install backdoor| H
-    H[Installation] -->|Establish persistence| H
-    H[Command and Control] -->|Communicate with C&C server| H
-    H[Command and Control] -->|Issue commands| L
-    H[Actions on Objectives] -->|Steal sensitive data| M
+## Reproduce the documentation checks
+
+From the repository root with Python 3.11 or later:
+
+```bash
+python scripts/verify_model.py
+python -m unittest discover -s tests -v
+```
+
+The standard-library verifier checks model identifiers, risk scores, complete STRIDE coverage, traceability, local document links and generated tables. GitHub Actions runs the same checks and stores results. It does not execute attack scenarios, test a real application, prove control effectiveness or validate rendered Mermaid graphics.
+
+**Relevant skills:** Secure by Design, threat modelling, STRIDE, risk assessment, MITRE ATT&CK, data-flow analysis, security requirements and evidence-based verification.
