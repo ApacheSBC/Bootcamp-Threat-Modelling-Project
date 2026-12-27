@@ -1,0 +1,442 @@
+{
+  "schema_version": 1,
+  "scenario": "Solaris Health 360",
+  "source_context": "June 2026 bootcamp design exercise; December 2026 retrospective; hypothetical, not deployed",
+  "assets": [
+    {
+      "id": "A01",
+      "label": "Patient and health records, account identifiers"
+    },
+    {
+      "id": "A02",
+      "label": "Credentials and identity/session material"
+    },
+    {
+      "id": "A03",
+      "label": "Application services, code and configuration"
+    },
+    {
+      "id": "A04",
+      "label": "Proposed audit records"
+    },
+    {
+      "id": "A05",
+      "label": "Proposed backup copies"
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "B01",
+      "label": "Client to public application"
+    },
+    {
+      "id": "B02",
+      "label": "Public to private application"
+    },
+    {
+      "id": "B03",
+      "label": "Application to restricted records"
+    },
+    {
+      "id": "B04",
+      "label": "Proposed security and recovery zone"
+    }
+  ],
+  "flows": [
+    {
+      "id": "F01",
+      "label": "User login and own-record views",
+      "boundary": "B01",
+      "status": "assumed",
+      "assets": [
+        "A01",
+        "A02"
+      ]
+    },
+    {
+      "id": "F02",
+      "label": "Service requests and authorised results",
+      "boundary": "B02",
+      "status": "assumed",
+      "assets": [
+        "A01",
+        "A02",
+        "A03"
+      ]
+    },
+    {
+      "id": "F03",
+      "label": "Scoped record reads and writes",
+      "boundary": "B03",
+      "status": "assumed",
+      "assets": [
+        "A01",
+        "A03"
+      ]
+    },
+    {
+      "id": "F04",
+      "label": "Privileged administrative requests",
+      "boundary": "B01",
+      "status": "assumed",
+      "assets": [
+        "A01",
+        "A02",
+        "A03"
+      ]
+    },
+    {
+      "id": "F05",
+      "label": "Minimised backend audit events",
+      "boundary": "B04",
+      "status": "proposed",
+      "assets": [
+        "A04"
+      ]
+    },
+    {
+      "id": "F06",
+      "label": "Protected backups",
+      "boundary": "B04",
+      "status": "proposed",
+      "assets": [
+        "A01",
+        "A05"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "id": "R01",
+      "title": "Sensitive data in transit",
+      "stride": [
+        "I"
+      ],
+      "flows": [
+        "F01",
+        "F02",
+        "F03"
+      ],
+      "likelihood": 2,
+      "impact": 3,
+      "score": 6,
+      "rating": "High",
+      "rationale": "Health and identity data cross modelled boundaries; transport protections were not established.",
+      "controls": [
+        "C01"
+      ],
+      "status": "open",
+      "residual": "not_assessed"
+    },
+    {
+      "id": "R02",
+      "title": "Weak authentication / identity misuse",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "flows": [
+        "F01",
+        "F04"
+      ],
+      "likelihood": 3,
+      "impact": 3,
+      "score": 9,
+      "rating": "High",
+      "rationale": "The public login and assumed privileged role expose a meaningful identity opportunity in the model.",
+      "controls": [
+        "C02"
+      ],
+      "status": "open",
+      "residual": "not_assessed"
+    },
+    {
+      "id": "R03",
+      "title": "Vulnerable exposed application or dependencies",
+      "stride": [
+        "T",
+        "E"
+      ],
+      "flows": [
+        "F02"
+      ],
+      "likelihood": 3,
+      "impact": 2,
+      "score": 6,
+      "rating": "High",
+      "rationale": "A public-facing frontend and third-party libraries were part of the exercise; the score assumes immediate component-level impact, not proven access to patient records.",
+      "controls": [
+        "C03"
+      ],
+      "status": "open",
+      "residual": "not_assessed"
+    },
+    {
+      "id": "R04",
+      "title": "Insufficient accountability and monitoring",
+      "stride": [
+        "R"
+      ],
+      "flows": [
+        "F05"
+      ],
+      "likelihood": 2,
+      "impact": 3,
+      "score": 6,
+      "rating": "High",
+      "rationale": "No audit implementation or event retention was established; a missing trail would impair investigation of sensitive changes.",
+      "controls": [
+        "C04"
+      ],
+      "status": "open",
+      "residual": "not_assessed"
+    },
+    {
+      "id": "R05",
+      "title": "Failure to restore service and data",
+      "stride": [
+        "D"
+      ],
+      "flows": [
+        "F06"
+      ],
+      "likelihood": 2,
+      "impact": 3,
+      "score": 6,
+      "rating": "High",
+      "rationale": "The model depends on the database; no verified backup or recovery process was documented.",
+      "controls": [
+        "C05"
+      ],
+      "status": "open",
+      "residual": "not_assessed"
+    },
+    {
+      "id": "R06",
+      "title": "Unauthorised access to patient records or admin functions",
+      "stride": [
+        "I",
+        "E"
+      ],
+      "flows": [
+        "F01",
+        "F02",
+        "F03",
+        "F04"
+      ],
+      "likelihood": 2,
+      "impact": 3,
+      "score": 6,
+      "rating": "High",
+      "rationale": "The assumed user and admin roles share application entry points; object-level permission checks were not evidenced.",
+      "controls": [
+        "C06"
+      ],
+      "status": "open",
+      "residual": "not_assessed"
+    },
+    {
+      "id": "R07",
+      "title": "Unauthorised or invalid patient-record modification",
+      "stride": [
+        "T"
+      ],
+      "flows": [
+        "F02",
+        "F03",
+        "F04"
+      ],
+      "likelihood": 2,
+      "impact": 3,
+      "score": 6,
+      "rating": "High",
+      "rationale": "The original scenario considered record manipulation; integrity of writes and input validation were unspecified.",
+      "controls": [
+        "C07"
+      ],
+      "status": "open",
+      "residual": "not_assessed"
+    },
+    {
+      "id": "R08",
+      "title": "Unexpected workload egress or data disclosure",
+      "stride": [
+        "I"
+      ],
+      "flows": [
+        "F02",
+        "F03"
+      ],
+      "likelihood": 2,
+      "impact": 3,
+      "score": 6,
+      "rating": "High",
+      "rationale": "The original threat narrative included an external control channel; no legitimate need or actual connection was verified.",
+      "controls": [
+        "C08"
+      ],
+      "status": "open",
+      "residual": "not_assessed"
+    },
+    {
+      "id": "R09",
+      "title": "Service disruption through abuse or overload",
+      "stride": [
+        "D"
+      ],
+      "flows": [
+        "F01",
+        "F02"
+      ],
+      "likelihood": 2,
+      "impact": 3,
+      "score": 6,
+      "rating": "High",
+      "rationale": "The public interface was assumed reachable and the original STRIDE model raised overload; capacity and rate limits were unknown.",
+      "controls": [
+        "C09"
+      ],
+      "status": "open",
+      "residual": "not_assessed"
+    }
+  ],
+  "controls": [
+    {
+      "id": "C01",
+      "risk_id": "R01",
+      "description": "Require authenticated encrypted transport across applicable links. Avoid sensitive data in URLs and logs.",
+      "status": "proposed",
+      "acceptance_tests": [
+        "V01"
+      ]
+    },
+    {
+      "id": "C02",
+      "risk_id": "R02",
+      "description": "Require strong authentication, MFA for privileged access, secure sessions and account lifecycle controls; provide phishing awareness.",
+      "status": "proposed",
+      "acceptance_tests": [
+        "V02"
+      ]
+    },
+    {
+      "id": "C03",
+      "risk_id": "R03",
+      "description": "Maintain an inventory and patching policy; scan dependencies and code in CI; evaluate WAF as an additional layer, not a substitute for fixes.",
+      "status": "proposed",
+      "acceptance_tests": [
+        "V03"
+      ]
+    },
+    {
+      "id": "C04",
+      "risk_id": "R04",
+      "description": "Generate minimised identity, access-denial and record-change events; restrict and protect logs, and define alert ownership and retention.",
+      "status": "proposed",
+      "acceptance_tests": [
+        "V04"
+      ]
+    },
+    {
+      "id": "C05",
+      "risk_id": "R05",
+      "description": "Maintain protected backups with restricted restore access and agreed recovery objectives; rehearse recovery with fictional data.",
+      "status": "proposed",
+      "acceptance_tests": [
+        "V05"
+      ]
+    },
+    {
+      "id": "C06",
+      "risk_id": "R06",
+      "description": "Enforce least privilege and server-side record-level and role-based authorisation at each operation; use narrow database permissions.",
+      "status": "proposed",
+      "acceptance_tests": [
+        "V06"
+      ]
+    },
+    {
+      "id": "C07",
+      "risk_id": "R07",
+      "description": "Validate input at the backend, parameterise database access, apply transactional updates and audit authorised record changes.",
+      "status": "proposed",
+      "acceptance_tests": [
+        "V07"
+      ]
+    },
+    {
+      "id": "C08",
+      "risk_id": "R08",
+      "description": "Restrict outbound network access to specifically approved destinations and monitor blocked egress and unusual data access; do not assume encryption prevents exfiltration.",
+      "status": "proposed",
+      "acceptance_tests": [
+        "V08"
+      ]
+    },
+    {
+      "id": "C09",
+      "risk_id": "R09",
+      "description": "Use request and resource limits, proportionate rate limiting, health checks and monitored capacity; define recovery response.",
+      "status": "proposed",
+      "acceptance_tests": [
+        "V09"
+      ]
+    }
+  ],
+  "acceptance_tests": [
+    {
+      "id": "V01",
+      "control_id": "C01",
+      "expected_evidence": "In an authorised synthetic lab, review TLS configuration and demonstrate cleartext or untrusted sessions are rejected; verify no record contents or credentials in logs.",
+      "status": "not_executed"
+    },
+    {
+      "id": "V02",
+      "control_id": "C02",
+      "expected_evidence": "Synthetic users with missing or invalid MFA cannot perform privileged actions; logout and session expiry behave as designed; failed login events appear without credentials.",
+      "status": "not_executed"
+    },
+    {
+      "id": "V03",
+      "control_id": "C03",
+      "expected_evidence": "In a throwaway build, a deliberately failing dependency/security policy fixture blocks CI; a corrected fixture passes; review inventory and remediation evidence.",
+      "status": "not_executed"
+    },
+    {
+      "id": "V04",
+      "control_id": "C04",
+      "expected_evidence": "Synthetic allowed/denied access and record changes produce correlated events; a normal user cannot read or modify audit records; logs do not include sensitive content.",
+      "status": "not_executed"
+    },
+    {
+      "id": "V05",
+      "control_id": "C05",
+      "expected_evidence": "Restore a disposable database from a synthetic backup in an isolated environment; compare expected record counts and integrity and assess against agreed objectives.",
+      "status": "not_executed"
+    },
+    {
+      "id": "V06",
+      "control_id": "C06",
+      "expected_evidence": "In a synthetic lab, one user cannot view or modify another user's record or invoke admin functions; verify authorised operations still succeed.",
+      "status": "not_executed"
+    },
+    {
+      "id": "V07",
+      "control_id": "C07",
+      "expected_evidence": "Reject invalid or unauthorised synthetic record updates; verify valid changes remain consistent and an injected transaction failure leaves data unchanged.",
+      "status": "not_executed"
+    },
+    {
+      "id": "V08",
+      "control_id": "C08",
+      "expected_evidence": "In an isolated simulation with inert endpoints, verify unapproved outbound traffic is blocked and logged; approved necessary paths remain functional.",
+      "status": "not_executed"
+    },
+    {
+      "id": "V09",
+      "control_id": "C09",
+      "expected_evidence": "Use bounded local synthetic load to demonstrate the chosen rate/resource limit and service recovery without affecting any external service.",
+      "status": "not_executed"
+    }
+  ]
+}

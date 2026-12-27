@@ -1,43 +1,15 @@
-# Kill Chain Attack Description: Solaris Health 360 Attack Scenario
+# Scenario 1 — potential compromise of Solaris Health 360
 
-## Stages of the Attack
+The original exercise proposed phishing, exploitation of an exposed web application, persistence and possible theft or modification of sensitive health records. This is a **fictional threat scenario**, not a reported incident. The following analysis treats phishing and exploitation as alternative entry hypotheses; neither establishes backend compromise by itself.
 
-### Origins
-The attack is initiated by an attacker leveraging a long history of cyber attack techniques. The attacker identifies the Solari Health 360 application as a target due to its sensitive health data and public-facing nature.
+## Defensive questions
 
-### Reconnaissance
-The attacker conducts research to identify vulnerabilities in the Solari Health 360 application. This includes gathering information about the application's architecture, technologies used, and potential weaknesses in its security measures.
+1. **Exposure:** Is the application reachable through its intended frontend, and are dependencies maintained?
+2. **Identity:** Could a compromised user or administrator session grant unintended access?
+3. **Boundary:** Could an authenticated or compromised component bypass the backend's record-level permissions?
+4. **Impact:** Could records be read or changed without authorisation, or could unavailable services disrupt access?
+5. **Response:** What telemetry would justify investigation, containment, recovery and escalation?
 
-### Weaponization
-Exploit payloads are crafted specifically to target vulnerabilities identified in the Solari Health 360 application. Additionally, the attacker creates sophisticated phishing emails tailored to appear legitimate and enticing to users of the application.
+Each question links to the [scenario flow](Attacker%20Flow.md), [STRIDE analysis](STRIDE.md), [risk register](Risk%20Summary.md) and [control acceptance criteria](Controls%20Required.md). The [ATT&CK reference](MITRE%20ATT%26CK%20Sequence%20Summary.md) is a conditional crosswalk, not proof of adversary activity.
 
-### Delivery
-Phishing emails containing malicious links or attachments are sent to users of the Solari Health 360 application. These emails may appear to come from trusted sources or mimic official communication from the application itself, increasing the likelihood of successful exploitation.
-
-### Exploitation
-The attacker exploits vulnerabilities in the Solari Health 360 application, such as SQL injection or cross-site scripting (XSS) vulnerabilities, to gain unauthorized access. By exploiting these vulnerabilities, the attacker can execute arbitrary code or extract sensitive information from the application's database.
-
-### Installation
-Once access is gained, the attacker establishes a foothold within the Solari Health 360 application's infrastructure. This may involve creating backdoor accounts or implanting malware to maintain persistent access to the system.
-
-### Actions on Objectives
-With access to the Solari Health 360 application, the attacker can exfiltrate sensitive health data stored within the application's database. Additionally, the attacker may manipulate patient records, tamper with medical information, or disrupt the application's functionality for malicious purposes.
-
-
-```mermaid
-flowchart LR
-
-
-    A[GitHub Repos] --> B{CI/CD Pipeline GH Actions}
-    A[Reconnaissance] -->|Identify target| B
-    B[Reconnaissance] -->|Gather information| B
-    B[Weaponization] -->|Craft malicious payload| D
-    D[Delivery] -->|Send phishing email| D
-    D[Delivery] -->|Trick user to download payload| D
-    D[Exploitation] -->|Execute payload| D
-    D[Exploitation] -->|Gain access to web server| H
-    H[Installation] -->|Install backdoor| H
-    H[Installation] -->|Establish persistence| H
-    H[Command and Control] -->|Communicate with C&C server| H
-    H[Command and Control] -->|Issue commands| L
-    H[Actions on Objectives] -->|Steal sensitive data| M
+The original source alternated between “Solari” and “Solaris”; this retrospective uses the title “Solaris Health 360” consistently. No external host, application, account or real patient was investigated.

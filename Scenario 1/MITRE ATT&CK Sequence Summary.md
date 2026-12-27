@@ -1,47 +1,16 @@
-# Summary MITRE ATT&CK Sequence
+# Conditional MITRE ATT&CK crosswalk
 
-# Attack Description
+The cyber kill chain and MITRE ATT&CK describe different aspects of adversary behaviour; they are not interchangeable. This crosswalk uses the official Enterprise ATT&CK technique names as reference labels, not a verified incident timeline. Detection ideas are hypotheses that require application and environment telemetry.
 
-## Stages of the Attack
+| Technique | Conditional relevance | Potential defensive telemetry | Risk |
+|---|---|---|---|
+| [T1566 — Phishing](https://attack.mitre.org/techniques/T1566/) | Original scenario proposed deceptive communication; exact delivery mechanism was not established. | User-reported messages, identity alerts; correlate with authenticated activity. | R02 |
+| [T1190 — Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | Relevant only if the exposed service has a reachable weakness that grants access. | Dependency inventory, authorised scanning findings, application error and request anomalies. | R03 |
+| [T1078 — Valid Accounts](https://attack.mitre.org/techniques/T1078/) | Applicable if an existing account is actually misused; phishing alone is not proof. | New or unusual sessions, privilege changes and denied actions. | R02, R06 |
+| [T1136 — Create Account](https://attack.mitre.org/techniques/T1136/) | Original notes mentioned possible unauthorised account creation for persistence; no account was observed. | Account provisioning and privileged change audit events. | R04, R06 |
+| [T1041 — Exfiltration Over C2 Channel](https://attack.mitre.org/techniques/T1041/) | Applicable only if an existing command-and-control channel is used to transfer data. | Unapproved egress, volume anomalies and access events; investigate with context. | R08 |
+| [T1565.001 — Stored Data Manipulation](https://attack.mitre.org/techniques/T1565/001/) | Applicable only if stored patient records are actually manipulated. | Authorised-change audit trail, unexpected record changes and integrity checks. | R07 |
 
-### Origins
-The attack is initiated by an attacker leveraging a long history of cyber attack techniques. The attacker initiates the attack by identifying potential vulnerabilities in the target system.
+The original mappings to a command interpreter, execution through API, web-service C2, tool transfer and execution-flow hijacking were not retained: the narrative did not establish the corresponding technique-specific conditions. References checked against the linked official MITRE Enterprise ATT&CK pages on 25 December 2026.
 
-### Reconnaissance
-The attacker conducts research to identify vulnerabilities and potential targets. This includes gathering information about the target system's infrastructure, software, and potential weaknesses.
-
-
-
-```mermaid
-flowchart TD
-    style Reconnaissance fill:#F4D03F,stroke:#000,stroke-width:2px
-    style Weaponization fill:#F5B041,stroke:#000,stroke-width:2px
-    style Attack fill:#EB984E,stroke:#000,stroke-width:2px
-    style Exploitation fill:#E59866,stroke:#000,stroke-width:2px
-    style Installation fill:#DC7633,stroke:#000,stroke-width:2px
-    style Command_Control fill:#CA6F1E,stroke:#000,stroke-width:2px
-    style Actions_Objectives fill:#BA4A00,stroke:#000,stroke-width:2px
-    style MITRE fill:#85C1E9,stroke:#000,stroke-width:2px
-    style Controls fill:#82E0AA,stroke:#000,stroke-width:2px
-
-    Reconnaissance[Reconnaissance] -->|Identify Solari Health 360 app| Weaponization[Weaponization]
-    Weaponization[Weaponization] -->|Craft exploit for known vulnerabilities| Delivery[Delivery]
-    Delivery[Delivery] -->|Deploy phishing campaign targeting app users| Exploitation[Exploitation]
-    Exploitation[Exploitation] -->|Trick users into downloading malware| Installation[Installation]
-    Installation[Installation] -->|Gain access to app backend| Command_Control[Command and Control]
-    Command_Control[Command and Control] -->|Establish communication with C&C server| Actions_Objectives[Actions on Objectives]
-    Actions_Objectives[Actions on Objectives] -->|Steal sensitive health data| Actions_Objectives[Actions on Objectives]
-    Actions_Objectives[Actions on Objectives] -->|Manipulate patient records| Actions_Objectives[Actions on Objectives]
-
-    subgraph MITRE_Attack[MITRE ATT&CK Techniques]
-    style MITRE fill:#85C1E9,stroke:#000,stroke-width:2px
-    Delivery -->|T1566.001 - Phishing| MITRE
-    Exploitation -->|T1190 - Exploit Public-Facing Application| MITRE
-    Exploitation -->|T1059.003 - Command and Scripting Interpreter| MITRE
-    Installation -->|T1106 - Execution through API| MITRE
-    Command_Control -->|T1102 - Web Service| MITRE
-    Command_Control -->|T1105 - Ingress Tool Transfer| MITRE
-    Actions_Objectives -->|T1136 - Create Account| MITRE
-    Actions_Objectives -->|T1574 - Hijack Execution Flow| MITRE
-    Actions_Objectives -->|T1565.001 - Data Manipulation| MITRE
-    end
+All mapped behaviours are hypothetical. No attack, detection, procedure, alert or control result is claimed.
